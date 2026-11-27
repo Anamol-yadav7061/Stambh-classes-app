@@ -1,0 +1,630 @@
+{
+  "entities": {
+    "InstituteConfig": {
+      "title": "InstituteConfig",
+      "description": "Global STAMBH CLASSES institute configuration, batch timings, contacts, location, theme colors, and section toggles.",
+      "type": "object",
+      "properties": {
+        "instituteName": { "type": "string" },
+        "establishedYear": { "type": "string" },
+        "taglineHi": { "type": "string" },
+        "taglineEn": { "type": "string" },
+        "address": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "mapsUrl": { "type": "string" },
+        "newBatchDate": { "type": "string" },
+        "batch1Time": { "type": "string" },
+        "batch2Time": { "type": "string" },
+        "feeInfoHi": { "type": "string" },
+        "feeInfoEn": { "type": "string" },
+        "primaryPhone": { "type": "string" },
+        "primaryName": { "type": "string" },
+        "secondaryPhone": { "type": "string" },
+        "secondaryName": { "type": "string" },
+        "tertiaryPhone": { "type": "string" },
+        "trustLineHi": { "type": "string" },
+        "trustLineEn": { "type": "string" },
+        "examTargetTitleHi": { "type": "string" },
+        "examTargetTitleEn": { "type": "string" },
+        "examDateMillis": { "type": "integer" },
+        "primaryColorHex": { "type": "string" },
+        "accentColorHex": { "type": "string" },
+        "attendanceEnabled": { "type": "boolean" },
+        "libraryEnabled": { "type": "boolean" },
+        "quizEnabled": { "type": "boolean" },
+        "doubtsEnabled": { "type": "boolean" },
+        "galleryEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "instituteName", "establishedYear", "taglineHi", "taglineEn",
+        "address", "latitude", "longitude", "mapsUrl", "newBatchDate",
+        "batch1Time", "batch2Time", "feeInfoHi", "feeInfoEn",
+        "primaryPhone", "primaryName", "secondaryPhone", "secondaryName",
+        "tertiaryPhone", "trustLineHi", "trustLineEn", "attendanceEnabled",
+        "libraryEnabled", "quizEnabled", "doubtsEnabled", "galleryEnabled", "updatedAt"
+      ]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Institute notice board announcements with bilingual copy, pin status, and optional expiry.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "bodyHi": { "type": "string" },
+        "bodyEn": { "type": "string" },
+        "category": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "expiresAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "titleHi", "titleEn", "bodyHi", "bodyEn", "category", "pinned", "expiresAtMillis", "createdAt", "updatedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Library PDF book/notes/question bank metadata synced across all students.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "subject": { "type": "string" },
+        "bookType": { "type": "string", "enum": ["NCERT", "NOTES", "QUESTION_BANK", "PREVIOUS_YEAR"] },
+        "board": { "type": "string" },
+        "pdfUrl": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "descriptionHi": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "allowDownload": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "linkedQuizId": { "type": "string" },
+        "readCount": { "type": "integer" },
+        "fileSizeLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "instituteId", "titleHi", "titleEn", "studentClass", "subject", "bookType",
+        "board", "pdfUrl", "allowDownload", "pinned", "readCount", "createdAt", "updatedAt"
+      ]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Bilingual MCQ quiz with embedded questions list and optional linked book.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "subject": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] },
+        "durationMinutes": { "type": "integer" },
+        "linkedBookId": { "type": "string" },
+        "dailyChallenge": { "type": "boolean" },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "instituteId", "titleHi", "titleEn", "studentClass", "subject",
+        "difficulty", "durationMinutes", "dailyChallenge", "questions", "createdAt", "updatedAt"
+      ]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Faculty profile.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "name": { "type": "string" },
+        "roleHi": { "type": "string" },
+        "roleEn": { "type": "string" },
+        "subjectsHi": { "type": "string" },
+        "subjectsEn": { "type": "string" },
+        "phone": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "name", "roleHi", "roleEn", "subjectsHi", "subjectsEn", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "Topper": {
+      "title": "Topper",
+      "description": "Board exam topper & result entry.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "board": { "type": "string" },
+        "percentage": { "type": "string" },
+        "year": { "type": "string" },
+        "rankTitleHi": { "type": "string" },
+        "rankTitleEn": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "studentName", "studentClass", "board", "percentage", "year", "rankTitleHi", "rankTitleEn", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Institute gallery item.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "titleHi", "titleEn", "category", "imageUrl", "createdAt", "updatedAt"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Daily motivational quote.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "textHi": { "type": "string" },
+        "textEn": { "type": "string" },
+        "author": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "textHi", "textEn", "author", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Formula sheet, timetable, homework/assignment, or previous paper.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "materialType": { "type": "string", "enum": ["FORMULA_SHEET", "TIMETABLE", "HOMEWORK", "PREVIOUS_PAPER"] },
+        "studentClass": { "type": "integer" },
+        "subject": { "type": "string" },
+        "contentHi": { "type": "string" },
+        "contentEn": { "type": "string" },
+        "pdfUrl": { "type": "string" },
+        "dueDateLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "titleHi", "titleEn", "materialType", "studentClass", "subject", "contentHi", "contentEn", "createdAt", "updatedAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Student account profile and study goals (PII isolated to owner & admin).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "phone": { "type": "string" },
+        "board": { "type": "string" },
+        "studyGoals": { "type": "array" },
+        "streakCount": { "type": "integer" },
+        "lastQuizDay": { "type": "string" },
+        "hideFromLeaderboard": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "studentClass", "phone", "board", "streakCount", "hideFromLeaderboard", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Student's personal quiz attempt record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "quizId": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "subject": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongQuestionIndices": { "type": "array" },
+        "timeTakenSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "quizId", "quizTitle", "subject", "studentClass", "score", "totalQuestions", "correctCount", "wrongQuestionIndices", "timeTakenSec", "createdAt"]
+    },
+    "BookProgress": {
+      "title": "BookProgress",
+      "description": "Student's reading progress, bookmarks, and notes/highlights per book.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "bookId": { "type": "string" },
+        "lastPage": { "type": "integer" },
+        "totalPages": { "type": "integer" },
+        "bookmarkedPages": { "type": "array" },
+        "notes": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "bookId", "lastPage", "totalPages", "bookmarkedPages", "notes", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Non-PII student leaderboard summary.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "totalScore": { "type": "integer" },
+        "quizzesTaken": { "type": "integer" },
+        "streakCount": { "type": "integer" },
+        "hidden": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "userId", "displayName", "studentClass", "totalScore", "quizzesTaken", "streakCount", "hidden", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Admission inquiry submitted by student/parent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "phone": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "message": { "type": "string" },
+        "readMarked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "phone", "studentClass", "message", "readMarked", "createdAt", "updatedAt"]
+    },
+    "Doubt": {
+      "title": "Doubt",
+      "description": "Student academic doubt question and teacher reply.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "subject": { "type": "string" },
+        "questionText": { "type": "string" },
+        "replyText": { "type": "string" },
+        "repliedBy": { "type": "string" },
+        "readMarked": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["OPEN", "ANSWERED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "studentClass", "subject", "questionText", "readMarked", "status", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Student attendance and test score record for parents and admin.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "studentUserId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "dateLabel": { "type": "string" },
+        "present": { "type": "boolean" },
+        "remarks": { "type": "string" },
+        "testTitle": { "type": "string" },
+        "marksObtained": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "studentUserId", "studentName", "studentClass", "dateLabel", "present", "marksObtained", "maxMarks", "createdAt", "updatedAt"]
+    },
+    "QuizReport": {
+      "title": "QuizReport",
+      "description": "Quiz submission telemetry for Admin analytics.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "quizId": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "subject": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "wrongQuestionIndices": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "userId", "studentName", "quizId", "quizTitle", "subject", "score", "totalQuestions", "wrongQuestionIndices", "createdAt"]
+    },
+    "AppConfigDoc": {
+      "title": "AppConfigDoc",
+      "description": "Dynamic app configuration document ('live' / 'draft') supporting live updates to branding, contact information, and UI section toggles.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "instituteName": { "type": "string" },
+        "branding": {
+          "type": "object",
+          "description": "Dynamic app branding: name, tagline, logos, colors, font, theme mode, and home background.",
+          "properties": {
+            "instituteName": { "type": "string" },
+            "establishedYear": { "type": "string" },
+            "taglineHi": { "type": "string" },
+            "taglineEn": { "type": "string" },
+            "primaryColorHex": { "type": "string" },
+            "secondaryColorHex": { "type": "string" },
+            "accentColorHex": { "type": "string" },
+            "splashLogoUrl": { "type": "string" },
+            "headerLogoUrl": { "type": "string" },
+            "loginLogoUrl": { "type": "string" },
+            "reportCardLogoUrl": { "type": "string" },
+            "watermarkLogoUrl": { "type": "string" },
+            "fontFamily": { "type": "string" },
+            "defaultThemeMode": { "type": "string" },
+            "homeBgType": { "type": "string" }
+          }
+        },
+        "contactInfo": {
+          "type": "object",
+          "description": "Dynamic contact information: address, coordinates, Google Maps URL, phones, email, opening hours, and trust line.",
+          "properties": {
+            "address": { "type": "string" },
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "mapsUrl": { "type": "string" },
+            "primaryPhone": { "type": "string" },
+            "primaryName": { "type": "string" },
+            "secondaryPhone": { "type": "string" },
+            "secondaryName": { "type": "string" },
+            "tertiaryPhone": { "type": "string" },
+            "instituteEmail": { "type": "string" },
+            "inquiryWhatsappPhone": { "type": "string" },
+            "openingHoursHi": { "type": "string" },
+            "openingHoursEn": { "type": "string" },
+            "trustLineHi": { "type": "string" },
+            "trustLineEn": { "type": "string" }
+          }
+        },
+        "enabledSections": {
+          "type": "object",
+          "description": "Enabled/disabled toggles for every UI section and feature.",
+          "properties": {
+            "libraryEnabled": { "type": "boolean" },
+            "quizEnabled": { "type": "boolean" },
+            "noticesEnabled": { "type": "boolean" },
+            "teachersEnabled": { "type": "boolean" },
+            "faqEnabled": { "type": "boolean" },
+            "quotesEnabled": { "type": "boolean" },
+            "calculatorEnabled": { "type": "boolean" },
+            "countdownEnabled": { "type": "boolean" },
+            "galleryEnabled": { "type": "boolean" },
+            "toppersEnabled": { "type": "boolean" },
+            "attendanceEnabled": { "type": "boolean" },
+            "homeworkEnabled": { "type": "boolean" },
+            "doubtsEnabled": { "type": "boolean" },
+            "feesEnabled": { "type": "boolean" },
+            "offlineDownloadEnabled": { "type": "boolean" },
+            "shareAppEnabled": { "type": "boolean" },
+            "rateAppEnabled": { "type": "boolean" },
+            "languageToggleEnabled": { "type": "boolean" },
+            "allowGuestMode": { "type": "boolean" },
+            "drawerEnabled": { "type": "boolean" },
+            "fabEnabled": { "type": "boolean" },
+            "marqueeEnabled": { "type": "boolean" },
+            "popupEnabled": { "type": "boolean" }
+          }
+        },
+        "maintenanceMode": { "type": "boolean" },
+        "minAppVersionCode": { "type": "integer" },
+        "configJson": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "instituteName", "branding", "contactInfo", "enabledSections", "updatedAt"]
+    },
+    "AppConfigHistory": {
+      "title": "AppConfigHistory",
+      "description": "Version snapshot of appConfig for Undo / rollback.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "label": { "type": "string" },
+        "savedBy": { "type": "string" },
+        "configJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "label", "savedBy", "configJson", "createdAt"]
+    },
+    "NcertLink": {
+      "title": "NcertLink",
+      "description": "Dedicated official NCERT website link entry (Class 7-12, Subject, Chapter).",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "subject": { "type": "string" },
+        "chapterTitleHi": { "type": "string" },
+        "chapterTitleEn": { "type": "string" },
+        "officialUrl": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "studentClass", "subject", "chapterTitleHi", "chapterTitleEn", "officialUrl", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "FeeRecord": {
+      "title": "FeeRecord",
+      "description": "Student fee payment, due tracking, and receipt metadata.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "studentUserId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentClass": { "type": "integer" },
+        "totalFee": { "type": "integer" },
+        "paidAmount": { "type": "integer" },
+        "dueAmount": { "type": "integer" },
+        "receiptNumber": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "studentUserId", "studentName", "studentClass", "totalFee", "paidAmount", "dueAmount", "receiptNumber", "createdAt", "updatedAt"]
+    },
+    "TargetedNotification": {
+      "title": "TargetedNotification",
+      "description": "Targeted notice/notification sent to all students, a class, a batch, or selected students.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "bodyHi": { "type": "string" },
+        "bodyEn": { "type": "string" },
+        "targetScope": { "type": "string", "enum": ["ALL", "CLASS", "BATCH", "STUDENTS"] },
+        "targetClass": { "type": "integer" },
+        "targetBatch": { "type": "string" },
+        "sent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "titleHi", "titleEn", "bodyHi", "bodyEn", "targetScope", "sent", "createdAt"]
+    },
+    "StaffAccount": {
+      "title": "StaffAccount",
+      "description": "Multi-staff RBAC account mapping UID to role and permissions.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "TEACHER", "STAFF"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "uid", "name", "role", "active", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Admin and staff audit activity log entry.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "action": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "actorUid", "actorName", "action", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/institute_config/{configId}": {
+      "schema": { "$ref": "#/entities/InstituteConfig" },
+      "description": "Single institute configuration document ('main')."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Notice board items."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Library PDF books."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Class 7-12 MCQ quizzes."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Institute teachers."
+    },
+    "/toppers/{topperId}": {
+      "schema": { "$ref": "#/entities/Topper" },
+      "description": "Toppers and results."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Institute gallery items."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "Daily motivational quotes."
+    },
+    "/study_materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Formula sheets, timetables, homework, previous papers."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student profile and goals."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student quiz attempts."
+    },
+    "/users/{userId}/book_progress/{bookId}": {
+      "schema": { "$ref": "#/entities/BookProgress" },
+      "description": "Student reading progress and bookmarks."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public within-institute leaderboard summary."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Admission inquiries."
+    },
+    "/doubts/{doubtId}": {
+      "schema": { "$ref": "#/entities/Doubt" },
+      "description": "Student doubts and teacher replies."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Student attendance and test marks."
+    },
+    "/quiz_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/QuizReport" },
+      "description": "Quiz analytics for Admin."
+    },
+    "/appConfig/{docId}": {
+      "schema": { "$ref": "#/entities/AppConfigDoc" },
+      "description": "Live and draft full customization config JSON documents."
+    },
+    "/appConfig/{docId}/history/{versionId}": {
+      "schema": { "$ref": "#/entities/AppConfigHistory" },
+      "description": "Config version snapshots for Undo / rollback."
+    },
+    "/ncert_links/{linkId}": {
+      "schema": { "$ref": "#/entities/NcertLink" },
+      "description": "Official NCERT chapter links managed by admin/teachers."
+    },
+    "/fee_records/{recordId}": {
+      "schema": { "$ref": "#/entities/FeeRecord" },
+      "description": "Student fee payment and receipt records."
+    },
+    "/targeted_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/TargetedNotification" },
+      "description": "Targeted notifications for classes, batches, or students."
+    },
+    "/staff_accounts/{staffUid}": {
+      "schema": { "$ref": "#/entities/StaffAccount" },
+      "description": "Staff RBAC accounts."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Admin/staff activity audit logs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Stambh Classes",
+  "description": "Bilingual (Hindi/English) coaching institute app for STAMBH CLASSES, New Area, Goh (Classes 7-12, BSEB & CBSE) featuring library PDFs, quizzes, notices, admission inquiry, and hidden admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

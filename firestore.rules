@@ -1,0 +1,676 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function staffDocExists() {
+      return exists(/databases/$(database)/documents/staff_accounts/$(request.auth.uid));
+    }
+
+    function staffData() {
+      return get(/databases/$(database)/documents/staff_accounts/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email_verified == true && request.auth.token.email == 'anamolsir7061@gmail.com') ||
+        (staffDocExists() && staffData().active == true && staffData().role == 'ADMIN')
+      );
+    }
+
+    function hasStaffRole(roles) {
+      return isAdmin() || (
+        isSignedIn() &&
+        staffDocExists() &&
+        staffData().active == true &&
+        staffData().role in roles
+      );
+    }
+
+    function isInstituteDoc(data) {
+      return data.instituteId is string && data.instituteId == 'stambh_goh';
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidBrandingMap(b) {
+      return b is map &&
+             b.keys().size() <= 25 &&
+             b.get('instituteName', 'ok') is string && b.get('instituteName', 'ok').size() >= 1 && b.get('instituteName', 'ok').size() <= 100 &&
+             b.get('establishedYear', '') is string && b.get('establishedYear', '').size() <= 20 &&
+             b.get('taglineHi', '') is string && b.get('taglineHi', '').size() <= 240 &&
+             b.get('taglineEn', '') is string && b.get('taglineEn', '').size() <= 240 &&
+             b.get('primaryColorHex', '') is string && b.get('primaryColorHex', '').size() <= 20 &&
+             b.get('secondaryColorHex', '') is string && b.get('secondaryColorHex', '').size() <= 20 &&
+             b.get('accentColorHex', '') is string && b.get('accentColorHex', '').size() <= 20 &&
+             b.get('splashLogoUrl', '') is string && b.get('splashLogoUrl', '').size() <= 1000 &&
+             b.get('headerLogoUrl', '') is string && b.get('headerLogoUrl', '').size() <= 1000 &&
+             b.get('loginLogoUrl', '') is string && b.get('loginLogoUrl', '').size() <= 1000 &&
+             b.get('reportCardLogoUrl', '') is string && b.get('reportCardLogoUrl', '').size() <= 1000 &&
+             b.get('watermarkLogoUrl', '') is string && b.get('watermarkLogoUrl', '').size() <= 1000 &&
+             b.get('fontFamily', '') is string && b.get('fontFamily', '').size() <= 40 &&
+             b.get('defaultThemeMode', '') is string && b.get('defaultThemeMode', '').size() <= 20 &&
+             b.get('homeBgType', '') is string && b.get('homeBgType', '').size() <= 20;
+    }
+
+    function isValidContactInfoMap(c) {
+      return c is map &&
+             c.keys().size() <= 25 &&
+             c.get('address', '') is string && c.get('address', '').size() <= 300 &&
+             c.get('latitude', 0.0) is number &&
+             c.get('longitude', 0.0) is number &&
+             c.get('mapsUrl', '') is string && c.get('mapsUrl', '').size() <= 500 &&
+             c.get('primaryPhone', '') is string && c.get('primaryPhone', '').size() <= 30 &&
+             c.get('primaryName', '') is string && c.get('primaryName', '').size() <= 80 &&
+             c.get('secondaryPhone', '') is string && c.get('secondaryPhone', '').size() <= 30 &&
+             c.get('secondaryName', '') is string && c.get('secondaryName', '').size() <= 80 &&
+             c.get('tertiaryPhone', '') is string && c.get('tertiaryPhone', '').size() <= 30 &&
+             c.get('instituteEmail', '') is string && c.get('instituteEmail', '').size() <= 120 &&
+             c.get('inquiryWhatsappPhone', '') is string && c.get('inquiryWhatsappPhone', '').size() <= 30 &&
+             c.get('openingHoursHi', '') is string && c.get('openingHoursHi', '').size() <= 200 &&
+             c.get('openingHoursEn', '') is string && c.get('openingHoursEn', '').size() <= 200 &&
+             c.get('trustLineHi', '') is string && c.get('trustLineHi', '').size() <= 300 &&
+             c.get('trustLineEn', '') is string && c.get('trustLineEn', '').size() <= 300;
+    }
+
+    function isValidEnabledSectionsMap(s) {
+      return s is map &&
+             s.keys().size() <= 30 &&
+             s.get('libraryEnabled', true) is bool &&
+             s.get('quizEnabled', true) is bool &&
+             s.get('noticesEnabled', true) is bool &&
+             s.get('teachersEnabled', true) is bool &&
+             s.get('faqEnabled', true) is bool &&
+             s.get('quotesEnabled', true) is bool &&
+             s.get('calculatorEnabled', true) is bool &&
+             s.get('countdownEnabled', true) is bool &&
+             s.get('galleryEnabled', true) is bool &&
+             s.get('toppersEnabled', true) is bool &&
+             s.get('attendanceEnabled', true) is bool &&
+             s.get('homeworkEnabled', true) is bool &&
+             s.get('doubtsEnabled', true) is bool &&
+             s.get('feesEnabled', true) is bool &&
+             s.get('offlineDownloadEnabled', true) is bool &&
+             s.get('shareAppEnabled', true) is bool &&
+             s.get('rateAppEnabled', true) is bool &&
+             s.get('languageToggleEnabled', true) is bool &&
+             s.get('allowGuestMode', true) is bool &&
+             s.get('drawerEnabled', true) is bool &&
+             s.get('fabEnabled', true) is bool &&
+             s.get('marqueeEnabled', true) is bool &&
+             s.get('popupEnabled', true) is bool;
+    }
+
+    function isValidAppConfigDoc(data) {
+      return isInstituteDoc(data) &&
+             data.instituteName is string && data.instituteName.size() >= 1 && data.instituteName.size() <= 100 &&
+             (!('branding' in data) || isValidBrandingMap(data.branding)) &&
+             (!('contactInfo' in data) || isValidContactInfoMap(data.contactInfo)) &&
+             (!('enabledSections' in data) || isValidEnabledSectionsMap(data.enabledSections)) &&
+             data.get('maintenanceMode', false) is bool &&
+             data.get('minAppVersionCode', 1) is int &&
+             (!('configJson' in data) || (data.configJson is string && data.configJson.size() >= 2 && data.configJson.size() <= 350000)) &&
+             ('configJson' in data || ('branding' in data && 'contactInfo' in data && 'enabledSections' in data)) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidInstituteConfig(data) {
+      return data.instituteName is string && data.instituteName.size() >= 2 && data.instituteName.size() <= 100 &&
+             data.establishedYear is string && data.establishedYear.size() <= 20 &&
+             data.taglineHi is string && data.taglineHi.size() <= 240 &&
+             data.taglineEn is string && data.taglineEn.size() <= 240 &&
+             data.address is string && data.address.size() <= 300 &&
+             data.latitude is number && data.longitude is number &&
+             data.mapsUrl is string && data.mapsUrl.size() <= 300 &&
+             data.newBatchDate is string && data.newBatchDate.size() <= 40 &&
+             data.batch1Time is string && data.batch1Time.size() <= 80 &&
+             data.batch2Time is string && data.batch2Time.size() <= 120 &&
+             data.feeInfoHi is string && data.feeInfoHi.size() <= 240 &&
+             data.feeInfoEn is string && data.feeInfoEn.size() <= 240 &&
+             data.primaryPhone is string && data.primaryPhone.size() <= 30 &&
+             data.primaryName is string && data.primaryName.size() <= 60 &&
+             data.secondaryPhone is string && data.secondaryPhone.size() <= 30 &&
+             data.secondaryName is string && data.secondaryName.size() <= 60 &&
+             data.tertiaryPhone is string && data.tertiaryPhone.size() <= 30 &&
+             data.trustLineHi is string && data.trustLineHi.size() <= 300 &&
+             data.trustLineEn is string && data.trustLineEn.size() <= 300 &&
+             data.attendanceEnabled is bool &&
+             data.libraryEnabled is bool &&
+             data.quizEnabled is bool &&
+             data.doubtsEnabled is bool &&
+             data.galleryEnabled is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotice(data) {
+      return isInstituteDoc(data) &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.bodyHi is string && data.bodyHi.size() <= 2000 &&
+             data.bodyEn is string && data.bodyEn.size() <= 2000 &&
+             data.category is string && data.category.size() <= 40 &&
+             data.pinned is bool &&
+             data.expiresAtMillis is int && data.expiresAtMillis >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBook(data) {
+      return isInstituteDoc(data) &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60 &&
+             data.bookType is string && data.bookType.size() >= 1 && data.bookType.size() <= 60 &&
+             (data.bookType != 'NCERT' || data.ncertPermissionConfirmed == true) &&
+             data.board is string && data.board.size() <= 40 &&
+             data.pdfUrl is string && data.pdfUrl.size() <= 1000 &&
+             data.allowDownload is bool &&
+             data.pinned is bool &&
+             data.readCount is int && data.readCount >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuiz(data) {
+      return isInstituteDoc(data) &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60 &&
+             data.difficulty in ['EASY', 'MEDIUM', 'HARD'] &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 180 &&
+             data.dailyChallenge is bool &&
+             data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTeacher(data) {
+      return isInstituteDoc(data) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.roleHi is string && data.roleHi.size() <= 120 &&
+             data.roleEn is string && data.roleEn.size() <= 120 &&
+             data.subjectsHi is string && data.subjectsHi.size() <= 160 &&
+             data.subjectsEn is string && data.subjectsEn.size() <= 160 &&
+             data.orderIndex is int && data.orderIndex >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTopper(data) {
+      return isInstituteDoc(data) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.board is string && data.board.size() <= 30 &&
+             data.percentage is string && data.percentage.size() <= 30 &&
+             data.year is string && data.year.size() <= 16 &&
+             data.rankTitleHi is string && data.rankTitleHi.size() <= 100 &&
+             data.rankTitleEn is string && data.rankTitleEn.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGalleryItem(data) {
+      return isInstituteDoc(data) &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 160 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 160 &&
+             data.category is string && data.category.size() <= 60 &&
+             data.imageUrl is string && data.imageUrl.size() <= 1000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuote(data) {
+      return isInstituteDoc(data) &&
+             data.textHi is string && data.textHi.size() >= 1 && data.textHi.size() <= 400 &&
+             data.textEn is string && data.textEn.size() >= 1 && data.textEn.size() <= 400 &&
+             data.author is string && data.author.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyMaterial(data) {
+      return isInstituteDoc(data) &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.materialType in ['FORMULA_SHEET', 'TIMETABLE', 'HOMEWORK', 'PREVIOUS_PAPER'] &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.subject is string && data.subject.size() <= 60 &&
+             data.contentHi is string && data.contentHi.size() <= 4000 &&
+             data.contentEn is string && data.contentEn.size() <= 4000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNcertLink(data) {
+      return isInstituteDoc(data) &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60 &&
+             data.chapterTitleHi is string && data.chapterTitleHi.size() <= 200 &&
+             data.chapterTitleEn is string && data.chapterTitleEn.size() <= 200 &&
+             data.officialUrl is string && data.officialUrl.size() >= 8 && data.officialUrl.size() <= 1000 &&
+             data.orderIndex is int && data.orderIndex >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFeeRecord(data) {
+      return isInstituteDoc(data) &&
+             data.studentUserId is string && data.studentUserId.size() >= 1 && data.studentUserId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.totalFee is int && data.totalFee >= 0 &&
+             data.paidAmount is int && data.paidAmount >= 0 &&
+             data.dueAmount is int && data.dueAmount >= 0 &&
+             data.receiptNumber is string && data.receiptNumber.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTargetedNotification(data) {
+      return isInstituteDoc(data) &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.bodyHi is string && data.bodyHi.size() <= 2000 &&
+             data.bodyEn is string && data.bodyEn.size() <= 2000 &&
+             data.targetScope in ['ALL', 'CLASS', 'BATCH', 'STUDENTS'] &&
+             data.sent is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidStaffAccount(data) {
+      return isInstituteDoc(data) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.role in ['ADMIN', 'TEACHER', 'STAFF'] &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudentProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.phone is string && data.phone.size() <= 20 &&
+             data.board is string && data.board.size() <= 30 &&
+             (!('studyGoals' in data) || (data.studyGoals is list && data.studyGoals.size() <= 30)) &&
+             data.streakCount is int && data.streakCount >= 0 &&
+             data.hideFromLeaderboard is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.quizId is string && data.quizId.size() >= 1 && data.quizId.size() <= 128 &&
+             data.quizTitle is string && data.quizTitle.size() <= 200 &&
+             data.subject is string && data.subject.size() <= 60 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+             data.wrongQuestionIndices is list && data.wrongQuestionIndices.size() <= 100 &&
+             data.timeTakenSec is int && data.timeTakenSec >= 0 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidBookProgress(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.bookId is string && data.bookId.size() >= 1 && data.bookId.size() <= 128 &&
+             data.lastPage is int && data.lastPage >= 0 &&
+             data.totalPages is int && data.totalPages >= 0 &&
+             data.bookmarkedPages is list && data.bookmarkedPages.size() <= 200 &&
+             data.notes is list && data.notes.size() <= 200 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return isInstituteDoc(data) &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.totalScore is int && data.totalScore >= 0 &&
+             data.quizzesTaken is int && data.quizzesTaken >= 0 &&
+             data.streakCount is int && data.streakCount >= 0 &&
+             data.hidden is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidInquiry(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 20 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.message is string && data.message.size() <= 1000 &&
+             data.readMarked is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDoubt(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60 &&
+             data.questionText is string && data.questionText.size() >= 1 && data.questionText.size() <= 1500 &&
+             data.readMarked is bool &&
+             data.status in ['OPEN', 'ANSWERED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAttendanceRecord(data) {
+      return isInstituteDoc(data) &&
+             data.studentUserId is string && data.studentUserId.size() >= 1 && data.studentUserId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.studentClass is int && data.studentClass >= 7 && data.studentClass <= 12 &&
+             data.dateLabel is string && data.dateLabel.size() <= 40 &&
+             data.present is bool &&
+             data.marksObtained is int && data.marksObtained >= 0 &&
+             data.maxMarks is int && data.maxMarks >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuizReport(data) {
+      return isInstituteDoc(data) &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() <= 100 &&
+             data.quizId is string && data.quizId.size() <= 128 &&
+             data.quizTitle is string && data.quizTitle.size() <= 200 &&
+             data.subject is string && data.subject.size() <= 60 &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+             data.wrongQuestionIndices is list && data.wrongQuestionIndices.size() <= 100 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- Collection Rules ---
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow write: if false;
+    }
+
+    match /staff_accounts/{staffUid} {
+      allow get: if isSignedIn() && (request.auth.uid == staffUid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(staffUid) && isValidStaffAccount(incoming());
+      allow delete: if isAdmin() && isValidId(staffUid);
+    }
+
+    match /appConfig/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && (docId == 'live' || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow create, update: if isAdmin() && isValidId(docId) && docId in ['live', 'draft'] && isValidAppConfigDoc(incoming());
+      allow delete: if false;
+
+      match /history/{versionId} {
+        allow get, list: if hasStaffRole(['ADMIN', 'TEACHER']);
+        allow create: if isAdmin() && isValidId(versionId) && isInstituteDoc(incoming()) &&
+                         incoming().configJson is string && isValidTimestamp(incoming().createdAt);
+        allow update, delete: if false;
+      }
+    }
+
+    match /institute_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow create, update: if isAdmin() && isValidId(configId) && isValidInstituteConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isSignedIn() && isValidId(noticeId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(noticeId) && isValidNotice(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(noticeId) && isValidNotice(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(noticeId);
+    }
+
+    match /books/{bookId} {
+      allow get: if isSignedIn() && isValidId(bookId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(bookId) && isValidBook(incoming());
+      allow update: if isSignedIn() && isValidId(bookId) && isValidBook(incoming()) &&
+                       incoming().createdAt == existing().createdAt && (
+                         hasStaffRole(['ADMIN', 'TEACHER']) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['readCount', 'updatedAt']) &&
+                          incoming().readCount == existing().readCount + 1) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount', 'updatedAt']) &&
+                          incoming().downloadCount is int &&
+                          incoming().downloadCount == existing().get('downloadCount', 0) + 1) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['totalReadMinutes', 'updatedAt']) &&
+                          incoming().totalReadMinutes is int &&
+                          incoming().totalReadMinutes >= existing().get('totalReadMinutes', 0) + 1 &&
+                          incoming().totalReadMinutes <= existing().get('totalReadMinutes', 0) + 240)
+                       );
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(bookId);
+    }
+
+    match /ncert_links/{linkId} {
+      allow get: if isSignedIn() && isValidId(linkId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(linkId) && isValidNcertLink(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(linkId) && isValidNcertLink(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(linkId);
+    }
+
+    match /quizzes/{quizId} {
+      allow get: if isSignedIn() && isValidId(quizId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(quizId) && isValidQuiz(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(quizId) && isValidQuiz(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(quizId);
+    }
+
+    match /teachers/{teacherId} {
+      allow get: if isSignedIn() && isValidId(teacherId) && (isInstituteDoc(existing()) || isAdmin());
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || isAdmin());
+      allow create: if isAdmin() && isValidId(teacherId) && isValidTeacher(incoming());
+      allow update: if isAdmin() && isValidId(teacherId) && isValidTeacher(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(teacherId);
+    }
+
+    match /toppers/{topperId} {
+      allow get: if isSignedIn() && isValidId(topperId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(topperId) && isValidTopper(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(topperId) && isValidTopper(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(topperId);
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(itemId) && isValidGalleryItem(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(itemId) && isValidGalleryItem(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(itemId);
+    }
+
+    match /quotes/{quoteId} {
+      allow get: if isSignedIn() && isValidId(quoteId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(quoteId) && isValidQuote(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(quoteId) && isValidQuote(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(quoteId);
+    }
+
+    match /study_materials/{materialId} {
+      allow get: if isSignedIn() && isValidId(materialId) && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(materialId) && isValidStudyMaterial(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(materialId) && isValidStudyMaterial(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(materialId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow list: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']);
+      allow create: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidStudentProfile(incoming());
+      allow update: if isValidId(userId) && (
+        (isOwner(userId) &&
+         incoming().userId == existing().userId &&
+         incoming().createdAt == existing().createdAt &&
+         isValidStudentProfile(incoming()) &&
+         incoming().diff(existing()).affectedKeys().hasOnly([
+           'name', 'studentClass', 'phone', 'board', 'dobLabel', 'studyGoals',
+           'streakCount', 'lastQuizDay', 'hideFromLeaderboard', 'deviceIds', 'updatedAt'
+         ])) ||
+        (hasStaffRole(['ADMIN', 'STAFF']) &&
+         incoming().userId == existing().userId &&
+         incoming().createdAt == existing().createdAt &&
+         isValidStudentProfile(incoming()))
+      );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /quiz_attempts/{attemptId} {
+        allow get: if isValidId(attemptId) && (isOwner(userId) || hasStaffRole(['ADMIN', 'TEACHER']));
+        allow list: if isOwner(userId) || hasStaffRole(['ADMIN', 'TEACHER']);
+        allow create: if isValidId(attemptId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         isValidQuizAttempt(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      match /book_progress/{bookId} {
+        allow get: if isValidId(bookId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(bookId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().bookId == bookId &&
+                         isValidBookProgress(incoming());
+        allow update: if isValidId(bookId) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().bookId == existing().bookId &&
+                         isValidBookProgress(incoming());
+        allow delete: if isValidId(bookId) && isOwner(userId);
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isInstituteDoc(existing()) || isOwner(userId));
+      allow list: if isSignedIn() && isInstituteDoc(existing());
+      allow create: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidLeaderboardEntry(incoming());
+      allow update: if isValidId(userId) && (isOwner(userId) || isAdmin()) &&
+                       incoming().userId == existing().userId &&
+                       isValidLeaderboardEntry(incoming());
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && (existing().userId == request.auth.uid || hasStaffRole(['ADMIN', 'STAFF']));
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || hasStaffRole(['ADMIN', 'STAFF']));
+      allow create: if isSignedIn() && isValidId(inquiryId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().readMarked == false &&
+                       isValidInquiry(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'STAFF']) && isValidId(inquiryId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidInquiry(incoming());
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    match /doubts/{doubtId} {
+      allow get: if isSignedIn() && isValidId(doubtId) && (existing().userId == request.auth.uid || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if isSignedIn() && isValidId(doubtId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().readMarked == false &&
+                       isValidDoubt(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER']) && isValidId(doubtId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidDoubt(incoming());
+      allow delete: if isValidId(doubtId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
+
+    match /attendance/{recordId} {
+      allow get: if isSignedIn() && isValidId(recordId) && (existing().studentUserId == request.auth.uid || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow list: if isSignedIn() && (existing().studentUserId == request.auth.uid || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(recordId) && isValidAttendanceRecord(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(recordId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidAttendanceRecord(incoming());
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    match /fee_records/{recordId} {
+      allow get: if isSignedIn() && isValidId(recordId) && (existing().studentUserId == request.auth.uid || hasStaffRole(['ADMIN', 'STAFF']));
+      allow list: if isSignedIn() && (existing().studentUserId == request.auth.uid || hasStaffRole(['ADMIN', 'STAFF']));
+      allow create: if hasStaffRole(['ADMIN', 'STAFF']) && isValidId(recordId) && isValidFeeRecord(incoming());
+      allow update: if hasStaffRole(['ADMIN', 'STAFF']) && isValidId(recordId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidFeeRecord(incoming());
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    match /targeted_notifications/{notifId} {
+      allow get, list: if isSignedIn() && (isInstituteDoc(existing()) || hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']));
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(notifId) && isValidTargetedNotification(incoming());
+      allow update, delete: if isAdmin() && isValidId(notifId);
+    }
+
+    match /activity_logs/{logId} {
+      allow get, list: if hasStaffRole(['ADMIN', 'TEACHER']);
+      allow create: if hasStaffRole(['ADMIN', 'TEACHER', 'STAFF']) && isValidId(logId) &&
+                       isInstituteDoc(incoming()) && isValidTimestamp(incoming().createdAt);
+      allow update, delete: if false;
+    }
+
+    match /quiz_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().userId == request.auth.uid || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || hasStaffRole(['ADMIN', 'TEACHER']));
+      allow create: if isSignedIn() && isValidId(reportId) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidQuizReport(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+  }
+}

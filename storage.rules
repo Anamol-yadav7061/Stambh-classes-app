@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// Craft rules based on data in your Firestore database:
+// allow write: if firestore.get(
+//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPrimaryAdmin() {
+      return isSignedIn() &&
+             request.auth.token.get('email_verified', false) == true &&
+             request.auth.token.email == 'anamolsir7061@gmail.com';
+    }
+
+    function isActiveStaff() {
+      return isSignedIn() &&
+             firestore.exists(/databases/ai-studio-android-stambhcl-47338842-25db-44db-9b9b-d96c626075ce/documents/staff_accounts/$(request.auth.uid)) &&
+             firestore.get(/databases/ai-studio-android-stambhcl-47338842-25db-44db-9b9b-d96c626075ce/documents/staff_accounts/$(request.auth.uid)).data.active == true &&
+             firestore.get(/databases/ai-studio-android-stambhcl-47338842-25db-44db-9b9b-d96c626075ce/documents/staff_accounts/$(request.auth.uid)).data.role in ['ADMIN', 'TEACHER', 'STAFF'];
+    }
+
+    function isAdminOrStaff() {
+      return isPrimaryAdmin() || isActiveStaff();
+    }
+
+    // Default deny everything outside stambh_goh
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Institute logos, banners, teacher/topper/gallery/quiz images (max 10 MB)
+    match /stambh_goh/images/{allImages=**} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrStaff() &&
+                      request.resource != null &&
+                      request.resource.size <= 10 * 1024 * 1024 &&
+                      request.resource.contentType.matches('image/.*');
+      allow delete: if isAdminOrStaff();
+    }
+
+    // Institute PDFs: notes, books, study materials, custom pages (max 50 MB)
+    match /stambh_goh/pdfs/{allPdfs=**} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrStaff() &&
+                      request.resource != null &&
+                      request.resource.size <= 50 * 1024 * 1024 &&
+                      request.resource.contentType == 'application/pdf';
+      allow delete: if isAdminOrStaff();
+    }
+  }
+}
