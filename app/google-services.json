@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "311820827478",
+    "project_id": "stambh-classes",
+    "storage_bucket": "stambh-classes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:311820827478:android:398f9dcfd0d00fa2eeb4f7",
+        "android_client_info": {
+          "package_name": "com.aistudio.stambhclasses.gohkmq"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "311820827478-o85cpb0l3dvksf21pn31nuv7mv32dbqg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBN82Rs8eWHYEme__jQyVMsPLW8ogMRbKI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "311820827478-o85cpb0l3dvksf21pn31nuv7mv32dbqg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
